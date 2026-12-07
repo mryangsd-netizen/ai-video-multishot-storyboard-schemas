@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Multi-Shot AI Video Storyboard Schema (2026)",
+  "type": "object",
+  "required": [
+    "storyboard"
+  ],
+  "properties": {
+    "storyboard": {
+      "type": "object",
+      "required": [
+        "project",
+        "shots"
+      ],
+      "properties": {
+        "project": {
+          "type": "string"
+        },
+        "global_settings": {
+          "type": "object",
+          "properties": {
+            "lighting_lock": {
+              "type": "string"
+            },
+            "character_refs": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "maxItems": 10
+            }
+          }
+        },
+        "shots": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "shot_id",
+              "duration_sec",
+              "workflow_mode",
+              "aspect_ratio",
+              "subject_action",
+              "camera_move",
+              "target_resolution"
+            ],
+            "properties": {
+              "shot_id": {
+                "type": "string",
+                "maxLength": 16
+              },
+              "duration_sec": {
+                "type": "number",
+                "minimum": 5.0,
+                "maximum": 12.0
+              },
+              "workflow_mode": {
+                "type": "string",
+                "enum": [
+                  "text-to-video",
+                  "image-to-video",
+                  "reference-to-video",
+                  "start-end-frame"
+                ]
+              },
+              "aspect_ratio": {
+                "type": "string",
+                "enum": [
+                  "16:9",
+                  "9:16",
+                  "4:3",
+                  "3:4",
+                  "21:9",
+                  "1:1"
+                ]
+              },
+              "reference_assets": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 10
+              },
+              "start_keyframe": {
+                "type": "string"
+              },
+              "end_keyframe": {
+                "type": "string"
+              },
+              "subject_action": {
+                "type": "string",
+                "maxLength": 200
+              },
+              "camera_move": {
+                "type": "string",
+                "enum": [
+                  "static",
+                  "pan-left",
+                  "pan-right",
+                  "tilt-up",
+                  "tilt-down",
+                  "dolly-in",
+                  "dolly-out",
+                  "track-left",
+                  "track-right",
+                  "orbit",
+                  "push-in",
+                  "pull-out"
+                ]
+              },
+              "audio_track_cue": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "target_resolution": {
+                "type": "string",
+                "enum": [
+                  "1080p",
+                  "2K"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

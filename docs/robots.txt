@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://mryangsd-netizen.github.io/ai-video-multishot-storyboard-schemas/sitemap.xml

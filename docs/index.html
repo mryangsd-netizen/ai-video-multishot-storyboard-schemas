@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Open Multi-Shot AI Video Storyboard Schemas (2026)</title>
+  <meta name="description" content="Portable JSON/YAML shot-list specification for Reference-to-Video character consistency, Start-End Frame interpolation, and multi-model routing." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://mryangsd-netizen.github.io/ai-video-multishot-storyboard-schemas/" />
+  <meta property="og:type" content="article" />
+  <meta property="og:title" content="Open Multi-Shot AI Video Storyboard Schemas (2026)" />
+  <meta property="og:description" content="Portable JSON/YAML shot-list specification for Reference-to-Video character consistency, Start-End Frame interpolation, and multi-model routing." />
+  <meta property="og:url" content="https://mryangsd-netizen.github.io/ai-video-multishot-storyboard-schemas/" />
+  <script type="application/ld+json">[{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Open Multi-Shot AI Video Storyboard Schemas (2026)", "description": "Portable JSON/YAML shot-list specification for Reference-to-Video character consistency, Start-End Frame interpolation, and multi-model routing.", "datePublished": "2026-12-07", "dateModified": "2026-12-07", "inLanguage": "en", "mainEntityOfPage": "https://mryangsd-netizen.github.io/ai-video-multishot-storyboard-schemas/", "author": {"@type": "Organization", "name": "Independent AI Video Engineering Reference"}}, {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I chain shots beyond 12 seconds?", "acceptedAnswer": {"@type": "Answer", "text": "The schema supports individual shots up to 12s. For longer sequences, chain multiple shots in sequence using consistent `character_refs` and `lighting_lock` global settings. Kling 4 handles up to 30s continuous takes natively. For local rendering, ComfyUI + open-weight Wan models support arbitrary durations if you own a 24GB+ GPU and render high weekly volume."}}, {"@type": "Question", "name": "Can I maintain aspect ratio consistency across 21:9, 9:16, and 16:9 in the same storyboard?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each shot specifies its own `aspect_ratio` field. The workspace renders each shot independently across all 6 supported ratios (16:9, 9:16, 4:3, 3:4, 21:9, 1:1). For clean NLE editing, export all shots in a sequence at matching `aspect_ratio` and `target_resolution` (1080p–2K MP4)."}}, {"@type": "Question", "name": "How do I test schemas with the 40 starter credits?", "acceptedAnswer": {"@type": "Answer", "text": "The 40 free starter credits (365-day validity) cover: 4 Seedance Fast clips (10 cr flat each), 2 five-second Seedance 1.5 Pro clips with audio (20 cr each), 2 five-second Wan 3.0 480p clips (15 cr each), or 1 fixed 8-second Veo 3.1 clip (40 cr). Use Seedance Fast for quick schema validation, then upgrade to a subscription for full-resolution renders. Subscriptions start at $20/mo (900 cr, annual $192/yr at 20% off)."}}, {"@type": "Question", "name": "Does the UI support multi-language schema editing?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. The workspace UI supports 12 languages. Schema files (JSON/YAML) are language-agnostic—field names and values use English keywords. The `subject_action` and `audio_track_cue` strings can be in any language supported by the underlying models."}}]}]</script>
+  <style>
+    :root { color-scheme: light; --bg: #f8fafc; --fg: #0f172a; --muted: #475569; --border: #e2e8f0; --accent: #0369a1; --surface: #ffffff; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--fg); line-height: 1.7; }
+    main { max-width: 880px; margin: 0 auto; padding: 2.5rem 1.4rem 4rem; background: var(--surface); border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100vh; }
+    .meta { font-size: 0.875rem; color: var(--muted); margin-bottom: 1.25rem; border-bottom: 1px solid var(--border); padding-bottom: 0.75rem; }
+    h1 { font-size: 1.9rem; line-height: 1.25; margin: 0 0 1rem; letter-spacing: -0.02em; }
+    h2 { font-size: 1.32rem; margin-top: 2.1rem; padding-top: 0.8rem; border-top: 1px solid var(--border); }
+    h3 { font-size: 1.08rem; margin-top: 1.4rem; }
+    a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .table-wrap { overflow-x: auto; margin: 1.25rem 0; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.91rem; }
+    th, td { border: 1px solid var(--border); padding: 0.55rem 0.7rem; text-align: left; vertical-align: top; }
+    th { background: #f1f5f9; font-weight: 600; }
+    pre { background: #0f172a; color: #e2e8f0; padding: 1rem 1.1rem; border-radius: 8px; overflow-x: auto; font-size: 0.85rem; line-height: 1.5; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+    ul, ol { padding-left: 1.4rem; }
+    li { margin: 0.35rem 0; }
+    footer { margin-top: 3rem; padding-top: 1rem; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <div class="meta">Updated: December 7, 2026 &middot; Independent Technical Specification &middot; <a href="https://github.com/mryangsd-netizen/ai-video-multishot-storyboard-schemas">GitHub Repository</a></div>
+      <h1>Open Multi-Shot AI Video Storyboard Schemas &amp; Reference-to-Video Pipeline Specification (2026)</h1>
+<p>Structured JSON/YAML shot-list specifications paired with Reference-to-Video identity anchors and Start-End Frame keyframes make 5–12 second multi-shot AI video renders reproducible across browser multi-model workspaces. This specification defines a portable schema for chaining character-consistent shots with locked camera moves, synchronized audio, and deterministic model routing. The <a href="https://seedance30.com/">Seedance 3.0 multi-model workspace</a> implements this pipeline as an independent third-party AI video and image workspace (not affiliated with ByteDance), providing a reference implementation for developers building reproducible multi-shot workflows.</p>
+<h2>Multi-Shot Schema Architecture</h2>
+<p>The following table defines the required fields for a valid multi-shot storyboard specification. All fields are mandatory unless marked optional.</p>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Type</th><th>Description</th><th>Constraints</th></tr></thead><tbody><tr><td><code>shot_id</code></td><td>string</td><td>Unique identifier for each shot in sequence</td><td>Alphanumeric, max 16 chars</td></tr><tr><td><code>duration_sec</code></td><td>float</td><td>Target duration in seconds</td><td>5.0–12.0, step 0.5</td></tr><tr><td><code>workflow_mode</code></td><td>string</td><td>Generation pipeline mode</td><td><code>text-to-video</code>, <code>image-to-video</code>, <code>reference-to-video</code>, <code>start-end-frame</code></td></tr><tr><td><code>aspect_ratio</code></td><td>string</td><td>Output aspect ratio</td><td><code>16:9</code>, <code>9:16</code>, <code>4:3</code>, <code>3:4</code>, <code>21:9</code>, <code>1:1</code></td></tr><tr><td><code>reference_assets</code></td><td>array</td><td>URIs for character/identity anchors</td><td>Max 10 per shot, <code>ref://</code> scheme</td></tr><tr><td><code>start_keyframe</code></td><td>string (optional)</td><td>Base64-encoded or URI to start frame image</td><td>Required for <code>start-end-frame</code> mode</td></tr><tr><td><code>end_keyframe</code></td><td>string (optional)</td><td>Base64-encoded or URI to end frame image</td><td>Required for <code>start-end-frame</code> mode</td></tr><tr><td><code>subject_action</code></td><td>string</td><td>Natural language description of subject motion</td><td>Max 200 chars</td></tr><tr><td><code>camera_move</code></td><td>string</td><td>Camera verb describing motion</td><td>Controlled vocabulary: <code>static</code>, <code>pan-left</code>, <code>pan-right</code>, <code>tilt-up</code>, <code>tilt-down</code>, <code>dolly-in</code>, <code>dolly-out</code>, <code>track-left</code>, <code>track-right</code>, <code>orbit</code>, <code>push-in</code>, <code>pull-out</code></td></tr><tr><td><code>audio_track_cue</code></td><td>string (optional)</td><td>Dialogue line or Foley cue</td><td>Max 100 chars, synchronized to shot timeline</td></tr><tr><td><code>target_resolution</code></td><td>string</td><td>Output resolution</td><td><code>1080p</code>, <code>2K</code></td></tr></tbody></table></div>
+<h2>Reference JSON Shot-List Example</h2>
+<p>The following JSON block shows a valid 3-shot brand sequence with locked character reference, camera verbs, lighting lock, and native synchronized dialogue/Foley cues.</p>
+<pre><code class="lang-json">{
+  &quot;storyboard&quot;: {
+    &quot;project&quot;: &quot;brand_sequence_2026&quot;,
+    &quot;global_settings&quot;: {
+      &quot;lighting_lock&quot;: &quot;soft_diffuse_daylight&quot;,
+      &quot;character_refs&quot;: [&quot;ref://char_alpha_v3.png&quot;]
+    },
+    &quot;shots&quot;: [
+      {
+        &quot;shot_id&quot;: &quot;shot_01&quot;,
+        &quot;duration_sec&quot;: 5.0,
+        &quot;workflow_mode&quot;: &quot;reference-to-video&quot;,
+        &quot;aspect_ratio&quot;: &quot;16:9&quot;,
+        &quot;reference_assets&quot;: [&quot;ref://char_alpha_v3.png&quot;, &quot;ref://bg_office.png&quot;],
+        &quot;subject_action&quot;: &quot;Character walks through office door, looks at camera&quot;,
+        &quot;camera_move&quot;: &quot;dolly-in&quot;,
+        &quot;audio_track_cue&quot;: &quot;DIALOGUE: &#x27;Welcome to the demo.&#x27;&quot;,
+        &quot;target_resolution&quot;: &quot;1080p&quot;
+      },
+      {
+        &quot;shot_id&quot;: &quot;shot_02&quot;,
+        &quot;duration_sec&quot;: 7.0,
+        &quot;workflow_mode&quot;: &quot;start-end-frame&quot;,
+        &quot;aspect_ratio&quot;: &quot;16:9&quot;,
+        &quot;reference_assets&quot;: [&quot;ref://char_alpha_v3.png&quot;],
+        &quot;start_keyframe&quot;: &quot;data:image/png;base64,iVBOR...&quot;,
+        &quot;end_keyframe&quot;: &quot;data:image/png;base64,iVBOR...&quot;,
+        &quot;subject_action&quot;: &quot;Character gestures toward product mockup on table&quot;,
+        &quot;camera_move&quot;: &quot;pan-right&quot;,
+        &quot;audio_track_cue&quot;: &quot;FOLEY: product placement thud&quot;,
+        &quot;target_resolution&quot;: &quot;2K&quot;
+      },
+      {
+        &quot;shot_id&quot;: &quot;shot_03&quot;,
+        &quot;duration_sec&quot;: 5.0,
+        &quot;workflow_mode&quot;: &quot;reference-to-video&quot;,
+        &quot;aspect_ratio&quot;: &quot;16:9&quot;,
+        &quot;reference_assets&quot;: [&quot;ref://char_alpha_v3.png&quot;, &quot;ref://product_closeup.png&quot;],
+        &quot;subject_action&quot;: &quot;Character holds product, smiles&quot;,
+        &quot;camera_move&quot;: &quot;push-in&quot;,
+        &quot;audio_track_cue&quot;: &quot;DIALOGUE: &#x27;This is the result.&#x27;&quot;,
+        &quot;target_resolution&quot;: &quot;1080p&quot;
+      }
+    ]
+  }
+}</code></pre>
+<h2>Mapping Schema Modes to Browser Workflows</h2>
+<h3>Reference-to-Video Character Consistency</h3>
+<ol><li>Navigate to the <a href="https://seedance30.com/video/reference-to-video">Reference-to-Video</a> workflow.</li><li>Upload your character reference image (PNG or JPG) as the identity anchor.</li><li>Paste the <code>subject_action</code> string from your shot schema into the prompt field.</li><li>Select the <code>camera_move</code> from the camera verb dropdown.</li><li>Set <code>aspect_ratio</code> and <code>target_resolution</code> to match your schema.</li><li>For drafts, use Seedance Fast (10 cr flat, 5s or 10s, silent) or Seedance Quality (2 cr/sec) to validate motion and framing before final renders.</li><li>Final renders at 1080p–2K use Seedance 1.5 Pro (4 cr/sec, 20 cr for 5s with audio) or Wan 3.0 (3–12 cr/sec depending on resolution).</li></ol>
+<h3>Start-End Frame Keyframe Interpolation</h3>
+<ol><li>Navigate to the <a href="https://seedance30.com/video/start-end-frame">Start-End Frame</a> workflow.</li><li>Upload <code>start_keyframe</code> and <code>end_keyframe</code> images (base64 or file upload).</li><li>Set <code>duration_sec</code> to match your schema.</li><li>The model interpolates motion between the two keyframes, preserving character identity from the reference assets.</li><li>Draft at 3–4 credits/sec using Seedance 2.0 Mini (3 cr/sec, 480p–720p) or Wan 3.0 480p (3 cr/sec).</li><li>Credits freeze when queued and auto-refund if upstream generation fails—no charge for failed jobs.</li></ol>
+<h2>Model Routing Table by Shot Requirement</h2>
+<div class="table-wrap"><table><thead><tr><th>Shot Requirement</th><th>Recommended Model</th><th>Credit Rate</th><th>Notes</th></tr></thead><tbody><tr><td>Dialogue/character continuity</td><td>Seedance 3.0 / 1.5 Pro</td><td>4 cr/sec (1080p with audio)</td><td>Best character lock, native lip-sync</td></tr><tr><td>Low-cost 480p–720p drafts</td><td>Wan 3.0</td><td>3 cr/sec (480p), 6 cr/sec (720p)</td><td>Up to 30s continuous, 10 reference images</td></tr><tr><td>Fixed 8s B-roll</td><td>Veo 3.1 / Lite</td><td>40 cr flat (8s with audio)</td><td>Fixed duration, no variable length</td></tr><tr><td>15–30s high-motion takes</td><td>Kling v3.0 Pro / Kling 4</td><td>10 base + 22 cr/sec (Pro)</td><td>Up to 30s continuous, native 4K on Kling 4</td></tr><tr><td>Silent fast drafts</td><td>Seedance Fast</td><td>10 cr flat (5s or 10s)</td><td>No audio, fastest turnaround</td></tr><tr><td>High-res 2K+ renders</td><td>Seedance 2.0</td><td>14 cr/sec (480p–4K)</td><td>70 cr for 5s with audio</td></tr></tbody></table></div>
+<h2>Frequently Asked Questions</h2>
+<p><strong>Q: How do I chain shots beyond 12 seconds?</strong><br />A: The schema supports individual shots up to 12s. For longer sequences, chain multiple shots in sequence using consistent <code>character_refs</code> and <code>lighting_lock</code> global settings. Kling 4 handles up to 30s continuous takes natively. For local rendering, ComfyUI + open-weight Wan models support arbitrary durations if you own a 24GB+ GPU and render high weekly volume.</p>
+<p><strong>Q: Can I maintain aspect ratio consistency across 21:9, 9:16, and 16:9 in the same storyboard?</strong><br />A: Yes. Each shot specifies its own <code>aspect_ratio</code> field. The workspace renders each shot independently across all 6 supported ratios (16:9, 9:16, 4:3, 3:4, 21:9, 1:1). For clean NLE editing, export all shots in a sequence at matching <code>aspect_ratio</code> and <code>target_resolution</code> (1080p–2K MP4).</p>
+<p><strong>Q: How do I test schemas with the 40 starter credits?</strong><br />A: The 40 free starter credits (365-day validity) cover: 4 Seedance Fast clips (10 cr flat each), 2 five-second Seedance 1.5 Pro clips with audio (20 cr each), 2 five-second Wan 3.0 480p clips (15 cr each), or 1 fixed 8-second Veo 3.1 clip (40 cr). Use Seedance Fast for quick schema validation, then upgrade to a subscription for full-resolution renders. Subscriptions start at $20/mo (900 cr, annual $192/yr at 20% off).</p>
+<p><strong>Q: Does the UI support multi-language schema editing?</strong><br />A: Yes. The workspace UI supports 12 languages. Schema files (JSON/YAML) are language-agnostic—field names and values use English keywords. The <code>subject_action</code> and <code>audio_track_cue</code> strings can be in any language supported by the underlying models.</p>
+      <footer>Independent third-party technical guide. Seedance 3.0 Studio (seedance30.com) is an independent third-party multi-model AI video and image workspace and is not affiliated with ByteDance.</footer>
+    </article>
+  </main>
+</body>
+</html>
